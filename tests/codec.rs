@@ -1,4 +1,4 @@
-use commkit_cobs::{CobsError, decode, decoded_len, encode, encoded_len, max_encoded_len};
+use commkit_tp_cobs::{CobsError, decode, decoded_len, encode, encoded_len, max_encoded_len};
 
 fn reference_encode(input: &[u8]) -> Vec<u8> {
     // Independent backpatch encoder, versus the library's streaming look-ahead cursor.

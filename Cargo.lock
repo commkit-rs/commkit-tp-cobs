@@ -10,32 +10,32 @@ dependencies = [
 ]
 
 [[package]]
-name = "commkit-cobs"
+name = "commkit-tp-cobs"
 version = "0.1.0"
 dependencies = [
  "commkit",
- "commkit-diagnostics",
- "commkit-iso-14229-1",
- "commkit-uart",
+ "commkit-diag",
+ "commkit-diag-iso-14229-1",
+ "commkit-link-uart",
 ]
 
 [[package]]
-name = "commkit-diagnostics"
+name = "commkit-diag"
 version = "0.1.0"
 dependencies = [
  "commkit",
 ]
 
 [[package]]
-name = "commkit-iso-14229-1"
+name = "commkit-diag-iso-14229-1"
 version = "0.1.0"
 dependencies = [
  "commkit",
- "commkit-diagnostics",
+ "commkit-diag",
 ]
 
 [[package]]
-name = "commkit-uart"
+name = "commkit-link-uart"
 version = "0.1.0"
 dependencies = [
  "commkit",

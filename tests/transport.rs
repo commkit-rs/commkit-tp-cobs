@@ -1,8 +1,8 @@
 use commkit::{ByteTransfer, Bytes, Duration, Instant, MessageBuffer, Transport, TxStatus};
-use commkit_cobs::{
+use commkit_tp_cobs::{
     BufferedCobsTransport, CobsConfig, CobsError, CobsRxState, CobsTransport, encode,
 };
-use commkit_uart::UartPacket;
+use commkit_link_uart::UartPacket;
 fn at(t: u64) -> Instant {
     Instant::from_ticks(t)
 }

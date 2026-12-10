@@ -1,7 +1,7 @@
 use commkit::{Instant, Transport};
-use commkit_cobs::{CobsError, CobsTransport};
-use commkit_diagnostics::{DiagnosticChannel, TransportChannel, TransportChannelError};
-use commkit_uart::UartPacket;
+use commkit_tp_cobs::{CobsError, CobsTransport};
+use commkit_diag::{DiagnosticChannel, TransportChannel, TransportChannelError};
+use commkit_link_uart::UartPacket;
 
 #[test]
 fn diagnostic_adapter_preserves_short_reads_and_drains_queued_messages() {

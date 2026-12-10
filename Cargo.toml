@@ -1,10 +1,10 @@
 [package]
-name = "commkit-cobs"
+name = "commkit-tp-cobs"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "Allocation-free COBS codecs and message transport for commkit"
-repository = "https://github.com/commkit-rs/commkit-cobs"
+repository = "https://github.com/commkit-rs/commkit-tp-cobs"
 readme = "README.md"
 authors = ["Nick Daria <contact@nickdaria.com>"]
 categories = ["embedded", "no-std", "network-programming"]
@@ -12,8 +12,8 @@ keywords = ["cobs", "serial", "framing", "embedded", "no-std"]
 
 [dependencies]
 commkit = { path = "../commkit", version = "0.1.0" }
-commkit-uart = { path = "../commkit-uart", version = "0.1.0" }
+commkit-link-uart = { path = "../commkit-link-uart", version = "0.1.0" }
 
 [dev-dependencies]
-commkit-diagnostics = { path = "../commkit-diagnostics", version = "0.1.0" }
-commkit-iso-14229-1 = { path = "../commkit-iso-14229-1", version = "0.1.0" }
+commkit-diag = { path = "../commkit-diag", version = "0.1.0" }
+commkit-diag-iso-14229-1 = { path = "../commkit-diag-iso-14229-1", version = "0.1.0" }

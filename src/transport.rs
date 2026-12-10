@@ -3,7 +3,7 @@ use crate::{CobsConfig, CobsError, CobsEvents, CobsRxState, CobsState, encoded_l
 use commkit::{
     ByteTransfer, Bytes, Instant, MessageBuffer, PendingPacket, Transport, TxStatus, TxToken,
 };
-use commkit_uart::UartPacket;
+use commkit_link_uart::UartPacket;
 
 /// Own two raw message buffers. PACKET is the UART chunk capacity, not message capacity.
 pub type CobsTransport<const TX: usize, const RX: usize, const PACKET: usize = 64> =
