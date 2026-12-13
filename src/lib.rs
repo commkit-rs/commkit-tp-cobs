@@ -1,12 +1,14 @@
 #![no_std]
 #![doc = include_str!("../README.md")]
 
+mod channel;
 mod codec;
 mod config;
 mod error;
 mod state;
 mod transport;
 
+pub use channel::CobsChannel;
 pub use codec::{decode, decoded_len, encode, encoded_len, max_encoded_len};
 pub use config::CobsConfig;
 pub use error::CobsError;
