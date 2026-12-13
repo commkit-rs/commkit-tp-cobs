@@ -40,21 +40,35 @@ where
         self.tx_idle() && self.transport.received().is_none()
     }
 
+    /// Allows a rate transition after TX drains even if another frame has arrived.
+    pub fn tx_idle_link(&mut self) -> Option<&mut L> {
+        self.tx_idle().then_some(&mut self.link)
+    }
+
     pub fn idle_link(&mut self) -> Option<&mut L> {
         self.is_idle().then_some(&mut self.link)
     }
 
     pub fn poll(&mut self, now: Instant) {
         self.transport.poll(now);
-        self.advance_tx(now);
-        if self.transport.can_accept_packet() {
+        if !self.tx_idle() {
+            self.advance_tx(now);
+        }
+        // Drain bursts without starving the caller's other channels and timers.
+        for _ in 0..16 {
+            if !self.transport.can_accept_packet() {
+                break;
+            }
             match self.link.recv() {
                 Ok(Some(packet)) => {
                     // Decode errors stay latched until the next receive poll.
                     let _ = self.transport.packet_rx(packet, now);
                 }
-                Ok(None) => {}
-                Err(_) => self.transport.rx_link_error(),
+                Ok(None) => break,
+                Err(_) => {
+                    self.transport.rx_link_error();
+                    break;
+                }
             }
         }
     }
@@ -109,6 +123,10 @@ where
     type RxMetadata = ();
     type TxMetadata = ();
     type Error = TransportChannelError<CobsError>;
+
+    fn link_control(&mut self) -> Option<&mut dyn commkit::LinkControl> {
+        self.tx_idle_link()?.link_control()
+    }
 
     fn poll_receive(&mut self, buffer: &mut [u8]) -> Result<Option<Received<()>>, Self::Error> {
         if !self.tx_idle() {

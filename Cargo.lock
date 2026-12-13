@@ -10,21 +10,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "commkit-diag"
-version = "0.1.0"
-dependencies = [
- "commkit",
-]
-
-[[package]]
-name = "commkit-diag-iso-14229-1"
-version = "0.1.0"
-dependencies = [
- "commkit",
- "commkit-diag",
-]
-
-[[package]]
 name = "commkit-link-uart"
 version = "0.1.0"
 dependencies = [
@@ -36,8 +21,6 @@ name = "commkit-tp-cobs"
 version = "0.1.0"
 dependencies = [
  "commkit",
- "commkit-diag",
- "commkit-diag-iso-14229-1",
  "commkit-link-uart",
 ]
 
