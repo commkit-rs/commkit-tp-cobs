@@ -11,5 +11,5 @@ categories = ["embedded", "no-std", "network-programming"]
 keywords = ["cobs", "serial", "framing", "embedded", "no-std"]
 
 [dependencies]
-commkit = { path = "../commkit", version = "0.1.0" }
-commkit-link-uart = { path = "../commkit-link-uart", version = "0.1.0" }
+commkit = { path = "../commkit", version = "0.2.0" }
+commkit-link-uart = { path = "../commkit-link-uart", version = "0.2.0" }
