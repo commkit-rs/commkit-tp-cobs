@@ -9,6 +9,7 @@ enum Output {
     Idle,
     Sending(TxToken),
     Draining,
+    DrainFailed,
 }
 
 /// A polled UART channel with one outstanding response.
@@ -29,6 +30,13 @@ where
             transport: BufferedCobsTransport::with_buffers(config, tx, rx)?,
             output: Output::Idle,
         })
+    }
+
+    /// Recover ownership after a persistent driver fault. Reset or drain the
+    /// physical UART before reusing it. A failed drain may have left bytes queued.
+    pub fn into_parts(self) -> (L, TX, RX) {
+        let (tx, rx) = self.transport.release();
+        (self.link, tx, rx)
     }
 
     pub fn tx_idle(&self) -> bool {
@@ -95,11 +103,13 @@ where
                 }
             };
         }
-        if matches!(self.output, Output::Draining) {
-            if !self.link.drained() {
-                return;
-            }
-            self.output = Output::Idle;
+        if matches!(self.output, Output::Draining | Output::DrainFailed) {
+            self.output = match self.link.poll_drain() {
+                Ok(true) => Output::Idle,
+                Ok(false) => Output::Draining,
+                Err(_) => Output::DrainFailed,
+            };
+            return;
         }
         if let Some(pending) = self.transport.packet_tx(now) {
             match self.link.send(&pending.packet) {
@@ -129,21 +139,22 @@ where
     }
 
     fn poll_receive(&mut self, buffer: &mut [u8]) -> Result<Option<Received<()>>, Self::Error> {
+        if matches!(self.output, Output::DrainFailed) {
+            return Err(TransportChannelError::Transport(CobsError::LinkFailure));
+        }
         if !self.tx_idle() {
             return match self.transport.take_error() {
                 Some(error) => Err(TransportChannelError::Transport(error)),
                 None => Ok(None),
             };
         }
-        let mut channel = TransportChannel::new(&mut self.transport);
-        let result = channel.poll_receive(buffer);
-        if matches!(result, Err(TransportChannelError::MessageTooLong)) {
-            channel.discard_received();
-        }
-        result
+        TransportChannel::new(&mut self.transport).poll_receive_or_discard(buffer)
     }
 
     fn send(&mut self, _: &(), bytes: &[u8]) -> Result<(), Self::Error> {
+        if matches!(self.output, Output::DrainFailed) {
+            return Err(TransportChannelError::Transport(CobsError::LinkFailure));
+        }
         if !self.tx_idle() {
             return Err(TransportChannelError::Transport(CobsError::Busy));
         }
